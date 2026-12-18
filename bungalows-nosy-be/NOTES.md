@@ -1,7 +1,7 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
-**Groupe / classe :**
+**Binôme :** Randianina RAKOTOARIDERA (A) et Sundy Meltine RABOTOVAO (B)
+**Groupe / classe :** P18 A
 
 ## Répartition du travail
 
