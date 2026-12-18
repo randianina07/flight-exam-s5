@@ -1,6 +1,6 @@
 <?php
 
-namespace Bungalows;
+namespace Bungalows\Models;
 use PDO;
 class Bungalow
 {
