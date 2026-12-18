@@ -118,4 +118,11 @@ public function verifierSejourMinimal(string $arrivee, string $depart): bool
 
     return $nombreNuits >= $minimum;
 }
+
+    public function calculerTaxeSejour(
+        int $adultes,
+        int $nombreNuits
+    ): int {
+        return $adultes * min($nombreNuits, 7) * 2000;
+    }
 }
