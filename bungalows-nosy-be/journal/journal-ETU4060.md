@@ -23,21 +23,23 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 3 |18/12/2026 14:20 | 1 | correction de niveau 1  |515a76a | test de l'api avec curl| |
 | 4 |18/12/2026 15:00 | 2 | fonction calcul de coefficient pour R5  |596f9c3 | | |
 | 5 |18/12/2026 15:05 | 2 | ajout fonction pour calculer le coefficient du weekend  5c7df42 | | |
-| 3 |18/12/2026 15:14 | 2 | ajout des fonctions qui calculent le prix/nuit, prix des nuits et le sous-total  |189ac79  | | |
+| 6 |18/12/2026 15:14 | 2 | ajout des fonctions qui calculent le prix/nuit, prix des nuits et le sous-total  |189ac79  | | |
+| 7 |18/12/2026 15:29 | 2 | ajout des fonctions  estHauteSaison() et verifierSejourMinimal() |f638199 | | |
+| 8 |18/12/2026 16:30 | 3 | ajout des fonctions de calcul de pénalite, remboursement , reste du , et gerer l"annulation d'une réservation avec la fonction annulerReservation() |a1bf47a | | |
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+| 1 |515a76a | utiliser le namespace Bungalows pour éviter certaines erreurs | |
+| 2 | bef2857 | | |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` |515a76a |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |

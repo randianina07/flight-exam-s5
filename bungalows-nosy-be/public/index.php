@@ -74,5 +74,30 @@ Flight::route('POST /reserver', function () {
 });
 
 //   POST /annuler/@id    annule une réservation
+// POST /annuler/@id : annule une réservation
+
+Flight::route('POST /annuler/@id:[0-9]+', function ($id) {
+    try {
+        error_log("TEST ANNULATION : début route, ID = " . $id);
+
+        $db = Base::ouvrir();
+
+        $reservationController = new ReservationController($db);
+        $reservationController->annuler((int) $id);
+
+    } catch (\Throwable $e) {
+        error_log("ERREUR ANNULATION : " . $e);
+
+        http_response_code(500);
+
+        echo '<pre>';
+        echo htmlspecialchars(
+            $e->getMessage()
+            . "\nFichier : " . $e->getFile()
+            . "\nLigne : " . $e->getLine()
+        );
+        echo '</pre>';
+    }
+});
 
 Flight::start();
