@@ -24,4 +24,20 @@ class Tarification{
         return 1;
     }
 
+   public function obtenirCoefficientWeekEnd(string $nuit): float
+{
+    $date = Dates::lire($nuit);
+
+    if ($date === null) {
+        throw new \InvalidArgumentException("Date de nuit invalide : " . $nuit);
+    }
+
+    $jourSemaine = (int) $date->format('N');
+
+    if ($jourSemaine === 5 || $jourSemaine === 6) {
+        return 1.20;
+    }
+
+    return 1.00;
+    }
 }
