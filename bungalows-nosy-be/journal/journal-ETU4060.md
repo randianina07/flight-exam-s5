@@ -20,8 +20,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12/2026 | 1 | création de la fonction validation de date  |f5a16d2 | |d85c3e8 |
 | 2 | 18/12/2026 | 1 | creation de reste des fonctions de validation et appel de la fonction validerDemande() dans le controller   | | | |
-| 3 |18/12/2026 | 1 | correction de niveau 1  |515a76a | test de l'api avec curl| |
-
+| 3 |18/12/2026 14:20 | 1 | correction de niveau 1  |515a76a | test de l'api avec curl| |
+| 4 |18/12/2026 15:00 | 2 | fonction calcul de coefficient pour R5  |596f9c3 | | |
+| 5 |18/12/2026 15:05 | 2 | ajout fonction pour calculer le coefficient du weekend  5c7df42 | | |
+| 3 |18/12/2026 15:14 | 2 | ajout des fonctions qui calculent le prix/nuit, prix des nuits et le sous-total  |189ac79  | | |
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.

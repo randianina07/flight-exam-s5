@@ -78,6 +78,44 @@ class Tarification{
 
     return $sousTotal;
 }
+public function estHauteSaison(string $nuit): bool
+{
+    return $this->obtenirCoefficientSaison($nuit) === 1.50;
+}
+public function verifierSejourMinimal(string $arrivee, string $depart): bool
+{
+    $nuits = Dates::nuits($arrivee, $depart);
 
-    
+    $minimum = 1;
+    $contientHauteSaison = false;
+    $contientPeriodeNoel = false;
+
+    foreach ($nuits as $nuit) {
+        $date = Dates::lire($nuit);
+
+        $mois = (int) $date->format('m');
+        $jour = (int) $date->format('d');
+
+        if (
+            ($mois === 12 && $jour >= 24) ||
+            ($mois === 1 && $jour === 1)
+        ) {
+            $contientPeriodeNoel = true;
+        }
+
+        if ($this->estHauteSaison($nuit)) {
+            $contientHauteSaison = true;
+        }
+    }
+
+    if ($contientPeriodeNoel) {
+        $minimum = 5;
+    } elseif ($contientHauteSaison) {
+        $minimum = 3;
+    }
+
+    $nombreNuits = count($nuits);
+
+    return $nombreNuits >= $minimum;
+}
 }
