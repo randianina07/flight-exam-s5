@@ -18,6 +18,7 @@
 | 6 | 18/12 15h50 | 2 | Calcul de acompte | ajout calcul acompte |  |  |
 | 7 | 18/12 16h17 | 2 | Appel dans controllers | finaliser niveau 2 |  |  |
 | 8 | 18/12 16h18 | 2 | Appel dans controllers | finaliser accueil |  |  |
+| 9 | 18/12 16h36 | 2 | Confirmation de reservation | ajout fonction réserver | tester bouton reserver  |  |
 
 ## Relectures croisées
 

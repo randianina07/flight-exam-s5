@@ -65,6 +65,14 @@ Flight::route('POST /devis', function () {
 });
 
 //   POST /reserver       enregistre la réservation
+Flight::route('POST /reserver', function () {
+
+    $db = Base::ouvrir();
+
+    $reservationController = new ReservationController($db);
+    $reservationController->reserver();
+});
+
 //   POST /annuler/@id    annule une réservation
 
 Flight::start();
