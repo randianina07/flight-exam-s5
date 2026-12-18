@@ -1,6 +1,7 @@
 <?php
 
 namespace Bungalows;
+use PDO;
 class Bungalow
 {
     private ?int $id = null;
