@@ -1,5 +1,6 @@
 <?php
-
+namespace Bungalows;
+use PDO;
 class Fermeture
 {
     private ?int $id = null;

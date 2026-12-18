@@ -1,5 +1,6 @@
 <?php
-
+namespace Bungalows;
+use PDO;
 class Reservation
 {
     private ?int $id = null;
