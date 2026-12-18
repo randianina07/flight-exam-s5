@@ -40,4 +40,44 @@ class Tarification{
 
     return 1.00;
     }
+
+    public function calculerPrixNuit(string $nuit,int $base) : int {
+        $coefficientSaison = $this->obtenirCoefficientSaison($nuit);
+        $coefficientWeekEnd = $this->obtenirCoefficientWeekEnd($nuit);
+
+        $numerateur = $base * $coefficientSaison * $coefficientWeekEnd;
+
+        // 5000 car il y a deux coefficients 
+        $prix = intdiv($numerateur + 5000,10000);
+
+        return $prix;
+    }
+
+    public function calculerPrixNuits(string $arrivee,string $depart, int $tarif): array{
+        $nuits = Dates::nuits($arrivee,$depart);
+        $details = [] ;
+
+        foreach ($nuits as $nuit) {
+            $prix = $this->calculerPrixNuit($nuit,$tarif);
+
+            $details [] = [
+                'date' => $nuit,
+                'prix' => $prix
+            ];
+
+        }
+        return $details;
+    }
+    public function calculerSousTotal(array $details): int
+{
+    $sousTotal = 0;
+
+    foreach ($details as $nuit) {
+        $sousTotal += $nuit['prix'];
+    }
+
+    return $sousTotal;
+}
+
+    
 }
