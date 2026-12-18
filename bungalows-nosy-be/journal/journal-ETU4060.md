@@ -20,7 +20,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12/2026 | 1 | création de la fonction validation de date  |f5a16d2 | |d85c3e8 |
 | 2 | 18/12/2026 | 1 | creation de reste des fonctions de validation et appel de la fonction validerDemande() dans le controller   | | | |
-| 3 | | | | | | |
+| 3 |18/12/2026 | 1 | correction de niveau 1  |515a76a | test de l'api avec curl| |
 
 ## Relectures croisées
 
