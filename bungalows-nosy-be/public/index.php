@@ -54,6 +54,13 @@ Flight::route('GET /', fn () => page());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
+Flight::route('POST /devis', function () {
+    $db = Base::ouvrir();
+
+    $reservationController = new ReservationController($db);
+    $reservationController->devis();
+});
+
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
