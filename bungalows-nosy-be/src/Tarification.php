@@ -125,4 +125,20 @@ public function verifierSejourMinimal(string $arrivee, string $depart): bool
     ): int {
         return $adultes * min($nombreNuits, 7) * 2000;
     }
+
+    public function calculerAcompte(
+        int $net,
+        string $arrivee,
+        string $jour
+    ): int {
+        $joursAvantArrivee = Dates::ecartJours($jour, $arrivee);
+
+        if ($joursAvantArrivee < 7) {
+            return $net;
+        }
+
+        $acompte = (int) (ceil(($net * 0.30) / 1000) * 1000);
+
+        return min($acompte, $net);
+    }
 }

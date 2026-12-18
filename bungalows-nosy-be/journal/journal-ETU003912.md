@@ -15,6 +15,7 @@
 | 3 | 18/12 15h40 | 2 | Gestion de la remise par fidélité | ajout de remise de fidélité |  |  |
 | 4 | 18/12 15h46 | 2 | Gestion du choix de remise | ajout choix de remise |  |  |
 | 5 | 18/12 15h48 | 2 | Calcul de taxes | ajout calcul taxe |  |  |
+| 6 | 18/12 15h50 | 2 | Calcul de acompte | ajout calcul acompte |  |  |
 
 ## Relectures croisées
 
