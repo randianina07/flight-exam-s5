@@ -5,6 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Controller\ReservationController;
+
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -54,7 +56,48 @@ Flight::route('GET /', fn () => page());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
+Flight::route('POST /devis', function () {
+
+        $db = Base::ouvrir();
+
+        $reservationController = new ReservationController($db);
+        $reservationController->devis();
+});
+
 //   POST /reserver       enregistre la réservation
+Flight::route('POST /reserver', function () {
+
+    $db = Base::ouvrir();
+
+    $reservationController = new ReservationController($db);
+    $reservationController->reserver();
+});
+
 //   POST /annuler/@id    annule une réservation
+// POST /annuler/@id : annule une réservation
+
+Flight::route('POST /annuler/@id:[0-9]+', function ($id) {
+    try {
+        error_log("TEST ANNULATION : début route, ID = " . $id);
+
+        $db = Base::ouvrir();
+
+        $reservationController = new ReservationController($db);
+        $reservationController->annuler((int) $id);
+
+    } catch (\Throwable $e) {
+        error_log("ERREUR ANNULATION : " . $e);
+
+        http_response_code(500);
+
+        echo '<pre>';
+        echo htmlspecialchars(
+            $e->getMessage()
+            . "\nFichier : " . $e->getFile()
+            . "\nLigne : " . $e->getLine()
+        );
+        echo '</pre>';
+    }
+});
 
 Flight::start();
