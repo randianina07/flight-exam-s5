@@ -10,25 +10,32 @@ use Bungalows\Disponibilite;
 use Bungalows\ValidationDemande;
 use Bungalows\Remise;
 use Bungalows\Tarification;
+use Bungalows\Annulation;
+use Bungalows\Dates;
 use Flight;
 use PDO;
-use Bungalows\Dates;
-class ReservationController {
+
+class ReservationController
+{
     private PDO $db;
 
-    public function __construct(PDO $db) {
+    public function __construct(PDO $db)
+    {
         $this->db = $db;
     }
 
-    public function listerReservations(): array {
+    public function listerReservations(): array
+    {
         return Reservation::lister($this->db);
     }
 
-    public function listerBungalows(): array {
+    public function listerBungalows(): array
+    {
         return Bungalow::lister($this->db);
     }
 
-    public function listerFermetures(int $bungalowId): array {
+    public function listerFermetures(int $bungalowId): array
+    {
         return Fermeture::lister($this->db, $bungalowId);
     }
 
@@ -37,19 +44,20 @@ class ReservationController {
         $d = Flight::request()->data;
 
         $idBungalow = (int) $d->id_bungalow;
-        $nomClient  = trim((string) $d->nom_client);   
-        $email      = trim((string) $d->email);       
-        $arrivee    = (string) $d->arrivee;
-        $depart     = (string) $d->depart;
-        $adultes    = (int) $d->adultes;
-        $enfants    = (int) $d->enfants;
-        $jour       = (string) ($d->jour ?: date('Y-m-d')); 
+        $nomClient = trim((string) $d->nom_client);
+        $email = trim((string) $d->email);
+        $arrivee = (string) $d->arrivee;
+        $depart = (string) $d->depart;
+        $adultes = (int) $d->adultes;
+        $enfants = (int) $d->enfants;
+        $jour = (string) ($d->jour ?: date('Y-m-d'));
 
         $erreurs = [];
 
         $requete = $this->db->prepare(
             'SELECT capacite, prix_base FROM bungalow WHERE id = ?'
         );
+
         $requete->execute([$idBungalow]);
         $bungalow = $requete->fetch(PDO::FETCH_ASSOC);
 
@@ -68,7 +76,6 @@ class ReservationController {
             );
         }
 
-        // R2 : disponibilité, seulement si les autres validations passent
         if (empty($erreurs)) {
             $disponible = Disponibilite::estDisponible(
                 $this->db,
@@ -78,21 +85,22 @@ class ReservationController {
             );
 
             if (!$disponible) {
-                $erreurs[] = "Le bungalow n'est pas disponible pour les dates sélectionnées.";
+                $erreurs[] =
+                    "Le bungalow n'est pas disponible pour les dates sélectionnées.";
             }
         }
 
         $resultat = [
-            'erreurs'     => $erreurs,
-            'message'     => null,
-            'detail'      => [],
+            'erreurs' => $erreurs,
+            'message' => null,
+            'detail' => [],
             'nombreNuits' => 0,
-            'sousTotal'   => 0,
-            'remise'      => null,
-            'taxe'        => 0,
-            'total'       => 0,
-            'acompte'     => 0,
-            'reservable'  => false
+            'sousTotal' => 0,
+            'remise' => null,
+            'taxe' => 0,
+            'total' => 0,
+            'acompte' => 0,
+            'reservable' => false
         ];
 
         if (empty($erreurs)) {
@@ -103,20 +111,16 @@ class ReservationController {
                     "Séjour trop court : minimum de 5 nuits à Noël, "
                     . "3 nuits en haute saison et 1 nuit sinon.";
             } else {
-                // Nombre de nuits
                 $nombreNuits = Dates::ecartJours($arrivee, $depart);
 
-                // Prix de chaque nuit (R5 et R6)
                 $detail = $tarification->calculerPrixNuits(
                     $arrivee,
                     $depart,
                     (int) $bungalow['prix_base']
                 );
 
-                // Sous-total
                 $sousTotal = $tarification->calculerSousTotal($detail);
 
-                // Remises (R8, R9, R10)
                 $remiseService = new Remise();
 
                 $nombreSejours = $remiseService->compterSejoursTermines(
@@ -125,7 +129,10 @@ class ReservationController {
                     $jour
                 );
 
-                $hauteSaison = $remiseService->contientHauteSaison($arrivee, $depart);
+                $hauteSaison = $remiseService->contientHauteSaison(
+                    $arrivee,
+                    $depart
+                );
 
                 $remiseLongueDuree = $remiseService->remiseDeLongueDuree(
                     $nombreNuits,
@@ -143,57 +150,68 @@ class ReservationController {
                     $remiseFidelite
                 );
 
-                // Net après remise
                 $net = $remise['net'];
 
-                // Taxe de séjour (R11)
-                $taxe = $tarification->calculerTaxeSejour($adultes, $nombreNuits);
+                $taxe = $tarification->calculerTaxeSejour(
+                    $adultes,
+                    $nombreNuits
+                );
 
-                // Total
                 $total = $net + $taxe;
 
-                // Acompte (R12)
-                $acompte = $tarification->calculerAcompte($net, $arrivee, $jour);
+                $acompte = $tarification->calculerAcompte(
+                    $net,
+                    $arrivee,
+                    $jour
+                );
 
                 $resultat = [
-                    'erreurs'               => [],
-                    'message'               => 'Devis calculé avec succès.',
-                    'detail'                => array_map(
+                    'erreurs' => [],
+                    'message' => 'Devis calculé avec succès.',
+                    'detail' => array_map(
                         fn($nuit) => [$nuit['date'], $nuit['prix']],
                         $detail
                     ),
-                    'nombreNuits'           => $nombreNuits,
-                    'sousTotal'             => $sousTotal,
-                    'remise'                => $remise,
-                    'taxe'                  => $taxe,
-                    'total'                 => $total,
-                    'acompte'               => $acompte,
+                    'nombreNuits' => $nombreNuits,
+                    'sousTotal' => $sousTotal,
+                    'remise' => $remise,
+                    'taxe' => $taxe,
+                    'total' => $total,
+                    'acompte' => $acompte,
                     'nombreSejoursTermines' => $nombreSejours,
-                    'reservable'            => true
+                    'reservable' => true
                 ];
             }
         }
 
         page([
             'resultat' => $resultat,
-            'message'  => !empty($resultat['erreurs'])
-                ? ['type' => 'erreur', 'texte' => implode(' ', $resultat['erreurs'])]
-                : (!empty($resultat['message'])
-                    ? ['type' => 'ok', 'texte' => $resultat['message']]
-                    : null),
-            'saisie'   => [
+            'resultatAnnulation' => null,
+            'message' => !empty($resultat['erreurs'])
+                ? [
+                    'type' => 'erreur',
+                    'texte' => implode(' ', $resultat['erreurs'])
+                ]
+                : (
+                    !empty($resultat['message'])
+                    ? [
+                        'type' => 'ok',
+                        'texte' => $resultat['message']
+                    ]
+                    : null
+                ),
+            'saisie' => [
                 'id_bungalow' => $idBungalow,
-                'nom_client'  => $nomClient,
-                'email'       => $email,
-                'arrivee'     => $arrivee,
-                'depart'      => $depart,
-                'adultes'     => $adultes,
-                'enfants'     => $enfants
+                'nom_client' => $nomClient,
+                'email' => $email,
+                'arrivee' => $arrivee,
+                'depart' => $depart,
+                'adultes' => $adultes,
+                'enfants' => $enfants
             ],
-            'jour'     => $jour
+            'jour' => $jour
         ]);
     }
-
 
     public function reserver(): void
     {
@@ -239,7 +257,6 @@ class ReservationController {
             }
 
             if (empty($erreurs)) {
-
                 $disponible = Disponibilite::estDisponible(
                     $this->db,
                     $idBungalow,
@@ -367,7 +384,6 @@ class ReservationController {
             ]);
 
         } catch (\Throwable $e) {
-
             if ($transactionOuverte) {
                 try {
                     $this->db->exec('ROLLBACK');
@@ -395,5 +411,73 @@ class ReservationController {
             ]);
         }
     }
+
+
+public function annuler(int $id): void
+{
+    $d = Flight::request()->data;
+
+    $dateAnnulation = trim(
+        (string) (
+            $d->date_annulation
+            ?? $d->jour
+            ?? date('Y-m-d')
+        )
+    );
+
+    try {
+        $serviceAnnulation = new Annulation(
+            new Tarification(),
+            $this->db
+        );
+
+        $resultatAnnulation = $serviceAnnulation->annulerReservation(
+            $id,
+            $dateAnnulation
+        );
+
+        page([
+            'resultat' => null,
+            'resultatAnnulation' => $resultatAnnulation,
+            'message' => [
+                'type' => $resultatAnnulation['succes'] ? 'ok' : 'erreur',
+                'texte' => $resultatAnnulation['message']
+            ],
+            'saisie' => [],
+            'jour' => $dateAnnulation,
+            'reservations' => $this->chargerReservations(),
+            'bungalows' => Bungalow::lister($this->db)
+        ]);
+
+    } catch (\Throwable $e) {
+        page([
+            'resultat' => null,
+            'resultatAnnulation' => [
+                'succes' => false,
+                'message' => "Erreur pendant l'annulation : " . $e->getMessage()
+            ],
+            'message' => [
+                'type' => 'erreur',
+                'texte' => "Erreur pendant l'annulation : " . $e->getMessage()
+            ],
+            'saisie' => [],
+            'jour' => $dateAnnulation,
+            'reservations' => $this->chargerReservations(),
+            'bungalows' => Bungalow::lister($this->db)
+        ]);
+    }
+}
+
+private function chargerReservations(): array
+{
+    $requete = $this->db->query(
+        'SELECT r.*, b.nom AS bungalow
+         FROM reservation r
+         JOIN bungalow b ON b.id = r.id_bungalow
+         ORDER BY r.arrivee, r.id'
+    );
+
+    return $requete->fetchAll(PDO::FETCH_ASSOC);
+}
 
 }
