@@ -21,7 +21,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
 | 1 |13:07|ChatGPT  | explication de pourquoi je devais mettre array comme type de retour | gardée | | | |
 | 2 | 13:45 | ChatGPT | aide au débogage du V1 | gardée | | utilisation de curl | 515a76a |
-| 3 | | | | | | | |
+| 3 |  | ChatGPT | aide au débogage de l'annulation de la réservation | | d2d7631| | |
 
 ## Bilan personnel (trois à cinq lignes)
 
