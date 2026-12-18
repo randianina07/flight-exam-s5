@@ -10,18 +10,13 @@ L'usage d'un assistant IA est **autorisé, à condition de le déclarer** dans c
 
 À déclarer : chaque échange qui a influencé le code, les jeux d'essai, la table de décision, les notes ou les réponses aux questions. Une ligne par échange important (pas par message). Si vous n'avez pas utilisé d'IA, écrivez-le en une phrase dans la section « Journal ».
 
-## Mode d'emploi
-
-Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par exemple `journal/journal-ia-ETU1234.md`. Chaque personne du binôme tient son propre fichier. Validez-le et poussez-le avec le reste (`git push`) : il fait partie du dépôt public.
-
 ## Journal
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 18/12 12h35 | Chatgpt | Sql adéquate pour recherche de disponibilité | sql en entier | nom de variable | | 1d2e096 |
+| 2 | 16h17 | Claude | Intégration des fonctions tarifaction et remise dans controller | partie encore non intégrer | retour de la fonction |  | f78ee22 |
+| 3 | 16h36 | Claude | Fonction réserver | code correspondant au tp | retour fonction |  | 0cb44cc |
 
 ## Bilan personnel (trois à cinq lignes)
 
