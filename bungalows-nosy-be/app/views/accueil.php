@@ -56,6 +56,24 @@ $s = $saisie;
     <label>Enfants (moins de 12 ans) <input type="number" name="enfants" min="0" value="<?= $e($s['enfants'] ?? 0) ?>"></label>
     <label>&nbsp;<button type="submit">Calculer le devis</button></label>
   </form>
+
+  <?php if (!empty($resultat['erreurs'])): ?>
+
+    <h3>Refus de la demande</h3>
+
+    <?php foreach ($resultat['erreurs'] as $erreur): ?>
+        <p style="color: red;">
+            <?= htmlspecialchars($erreur) ?>
+        </p>
+    <?php endforeach; ?>
+
+  <?php elseif (!empty($resultat['detail'])): ?>
+
+      <h3 style="color: green;">
+          <?= htmlspecialchars($resultat['detail']) ?>
+      </h3>
+
+  <?php endif; ?>
 </section>
 
 <?php if ($resultat): ?>
