@@ -1,5 +1,5 @@
 <?php
-
+namespace Bungalows;
 class Reservation
 {
     private ?int $id = null;

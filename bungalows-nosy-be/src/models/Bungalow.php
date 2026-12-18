@@ -1,5 +1,6 @@
 <?php
 
+namespace Bungalows;
 class Bungalow
 {
     private ?int $id = null;

@@ -1,4 +1,7 @@
 <?php
+namespace Bungalows;
+
+use PDO;
 class ReservationController {
     private PDO $db;
 
@@ -19,43 +22,68 @@ class ReservationController {
     }
 
     public function devis(): void
-    {
-        $idBungalow = (int) $_POST['id_bungalow'];
-        $arrivee = $_POST['arrivee'];
-        $depart = $_POST['depart'];
-        $adultes = (int) $_POST['adultes'];
-        $enfants = (int) ($_POST['enfants'] ?? 0);
+{
+    $d = Flight::request()->data;
 
-        $erreurs = [];
+    $idBungalow = (int) $d->id_bungalow;
+    $arrivee = (string) $d->arrivee;
+    $depart = (string) $d->depart;
+    $adultes = (int) $d->adultes;
+    $enfants = (int) $d->enfants;
+    $jourSimule = (string) ($d->jour ?: date('Y-m-d'));
 
-        // R2
-        if(empty($erreurs)) {
-            $disponible = Disponibilite::estDisponible(
-                $this->db,
-                $idBungalow,
-                $arrivee,
-                $depart
-            );
+    $erreurs = [];
 
-            if(!$disponible) {
-                $erreurs[] = "Le bungalow n'est pas disponible pour les dates sélectionnées.";
-            }
-        }
+    $requete = $this->db->prepare(
+        'SELECT capacite FROM bungalow WHERE id = ?'
+    );
 
-        Flight::render('accueil', [
-            'resultat' => [
-                'erreurs' => $erreurs,
-                'detail' => empty($erreurs)
-                    ? 'Demande acceptable'
-                    : null
-            ],
-            'saisie' => [
-                'id_bungalow' => $idBungalow,
-                'arrivee' => $arrivee,
-                'depart' => $depart,
-                'adultes' => $adultes,
-                'enfants' => $enfants
-            ]
-        ]);
+    $requete->execute([$idBungalow]);
+
+    $bungalow = $requete->fetch(PDO::FETCH_ASSOC);
+
+    if (!$bungalow) {
+        $erreurs[] = 'Le bungalow sélectionné n’existe pas.';
+    } else {
+        $validation = new ValidationDemande();
+
+        $erreurs = $validation->validerDemande(
+            $arrivee,
+            $depart,
+            $jourSimule,
+            $adultes,
+            $enfants,
+            (int) $bungalow['capacite']
+        );
     }
-}
+
+    // R2 : vérifier la disponibilité uniquement si les autres validations passent.
+    if (empty($erreurs)) {
+        $disponible = Disponibilite::estDisponible(
+            $this->db,
+            $idBungalow,
+            $arrivee,
+            $depart
+        );
+
+        if (!$disponible) {
+            $erreurs[] = "Le bungalow n'est pas disponible pour les dates sélectionnées.";
+        }
+    }
+
+    page([
+        'resultat' => [
+            'erreurs' => $erreurs,
+            'detail' => empty($erreurs) ? 'Demande acceptable' : null
+        ],
+        'saisie' => [
+            'id_bungalow' => $idBungalow,
+            'arrivee' => $arrivee,
+            'depart' => $depart,
+            'adultes' => $adultes,
+            'enfants' => $enfants,
+            'jour' => $jourSimule
+        ],
+        'jour' => $jourSimule
+    ]);
+}}

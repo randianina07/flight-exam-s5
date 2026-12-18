@@ -1,5 +1,5 @@
 <?php
-
+namespace Bungalows;
 class Fermeture
 {
     private ?int $id = null;
