@@ -16,6 +16,7 @@
 | 4 | 18/12 15h46 | 2 | Gestion du choix de remise | ajout choix de remise |  |  |
 | 5 | 18/12 15h48 | 2 | Calcul de taxes | ajout calcul taxe |  |  |
 | 6 | 18/12 15h50 | 2 | Calcul de acompte | ajout calcul acompte |  |  |
+| 7 | 18/12 16h02 | 2 | Appel dans controllers | finaliser niveau 2 |  |  |
 
 ## Relectures croisées
 

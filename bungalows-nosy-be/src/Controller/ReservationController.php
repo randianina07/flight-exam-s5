@@ -9,6 +9,7 @@ use Bungalows\Fermeture;
 use Bungalows\Disponibilite;
 use Bungalows\ValidationDemande;
 use Bungalows\Remise;
+use Bungalows\Tarification;
 use Flight;
 use PDO;
 use Bungalows\Dates;
@@ -36,20 +37,20 @@ class ReservationController {
         $d = Flight::request()->data;
 
         $idBungalow = (int) $d->id_bungalow;
-        $arrivee = (string) $d->arrivee;
-        $depart = (string) $d->depart;
-        $adultes = (int) $d->adultes;
-        $enfants = (int) $d->enfants;
-        $jourSimule = (string) ($d->jour ?: date('Y-m-d'));
+        $nomClient  = trim((string) $d->nom_client);   
+        $email      = trim((string) $d->email);       
+        $arrivee    = (string) $d->arrivee;
+        $depart     = (string) $d->depart;
+        $adultes    = (int) $d->adultes;
+        $enfants    = (int) $d->enfants;
+        $jour       = (string) ($d->jour ?: date('Y-m-d')); 
 
         $erreurs = [];
 
         $requete = $this->db->prepare(
-            'SELECT capacite FROM bungalow WHERE id = ?'
+            'SELECT capacite, prix_base FROM bungalow WHERE id = ?'
         );
-
         $requete->execute([$idBungalow]);
-
         $bungalow = $requete->fetch(PDO::FETCH_ASSOC);
 
         if (!$bungalow) {
@@ -60,14 +61,14 @@ class ReservationController {
             $erreurs = $validation->validerDemande(
                 $arrivee,
                 $depart,
-                $jourSimule,
+                $jour,
                 $adultes,
                 $enfants,
                 (int) $bungalow['capacite']
             );
         }
 
-        // R2 : vérifier la disponibilité uniquement si les autres validations passent.
+        // R2 : disponibilité, seulement si les autres validations passent
         if (empty($erreurs)) {
             $disponible = Disponibilite::estDisponible(
                 $this->db,
@@ -81,39 +82,115 @@ class ReservationController {
             }
         }
 
-        $nombreNuits = 0;
-        $sousTotal = 0;
-        $remise = null;
+        $resultat = [
+            'erreurs'     => $erreurs,
+            'message'     => null,
+            'detail'      => [],
+            'nombreNuits' => 0,
+            'sousTotal'   => 0,
+            'remise'      => null,
+            'taxe'        => 0,
+            'total'       => 0,
+            'acompte'     => 0,
+            'reservable'  => false
+        ];
 
-        // R8
         if (empty($erreurs)) {
-            $nombreNuits = Dates::ecartJours($arrivee, $depart);
+            $tarification = new Tarification();
 
-            $remiseFonction = new Remise();
-            $remise = $remiseFonction->remiseDeLongueDuree(
-                $nombreNuits,
-                $sousTotal
-            );
+            if (!$tarification->verifierSejourMinimal($arrivee, $depart)) {
+                $resultat['erreurs'][] =
+                    "Séjour trop court : minimum de 5 nuits à Noël, "
+                    . "3 nuits en haute saison et 1 nuit sinon.";
+            } else {
+                // Nombre de nuits
+                $nombreNuits = Dates::ecartJours($arrivee, $depart);
+
+                // Prix de chaque nuit (R5 et R6)
+                $detail = $tarification->calculerPrixNuits(
+                    $arrivee,
+                    $depart,
+                    (int) $bungalow['prix_base']
+                );
+
+                // Sous-total
+                $sousTotal = $tarification->calculerSousTotal($detail);
+
+                // Remises (R8, R9, R10)
+                $remiseService = new Remise();
+
+                $nombreSejours = $remiseService->compterSejoursTermines(
+                    $this->db,
+                    $email,
+                    $jour
+                );
+
+                $hauteSaison = $remiseService->contientHauteSaison($arrivee, $depart);
+
+                $remiseLongueDuree = $remiseService->remiseDeLongueDuree(
+                    $nombreNuits,
+                    $sousTotal
+                );
+
+                $remiseFidelite = $remiseService->remiseDeFidelite(
+                    $nombreSejours,
+                    $hauteSaison,
+                    $sousTotal
+                );
+
+                $remise = $remiseService->choisirRemise(
+                    $remiseLongueDuree,
+                    $remiseFidelite
+                );
+
+                // Net après remise
+                $net = $remise['net'];
+
+                // Taxe de séjour (R11)
+                $taxe = $tarification->calculerTaxeSejour($adultes, $nombreNuits);
+
+                // Total
+                $total = $net + $taxe;
+
+                // Acompte (R12)
+                $acompte = $tarification->calculerAcompte($net, $arrivee, $jour);
+
+                $resultat = [
+                    'erreurs'               => [],
+                    'message'               => 'Devis calculé avec succès.',
+                    'detail'                => array_map(
+                        fn($nuit) => [$nuit['date'], $nuit['prix']],
+                        $detail
+                    ),
+                    'nombreNuits'           => $nombreNuits,
+                    'sousTotal'             => $sousTotal,
+                    'remise'                => $remise,
+                    'taxe'                  => $taxe,
+                    'total'                 => $total,
+                    'acompte'               => $acompte,
+                    'nombreSejoursTermines' => $nombreSejours,
+                    'reservable'            => true
+                ];
+            }
         }
 
         page([
-            'resultat' => [
-                'erreurs' => $erreurs,
-                'message' => empty($erreurs) ? 'Demande acceptable' : null,
-                'detail' => [],
-                'nombreNuits' =>  $nombreNuits,
-                'sousTotal' => $sousTotal,
-                'remise' => $remise
-            ],
-            'saisie' => [
+            'resultat' => $resultat,
+            'message'  => !empty($resultat['erreurs'])
+                ? ['type' => 'erreur', 'texte' => implode(' ', $resultat['erreurs'])]
+                : (!empty($resultat['message'])
+                    ? ['type' => 'ok', 'texte' => $resultat['message']]
+                    : null),
+            'saisie'   => [
                 'id_bungalow' => $idBungalow,
-                'arrivee' => $arrivee,
-                'depart' => $depart,
-                'adultes' => $adultes,
-                'enfants' => $enfants,
-                'jour' => $jourSimule
+                'nom_client'  => $nomClient,
+                'email'       => $email,
+                'arrivee'     => $arrivee,
+                'depart'      => $depart,
+                'adultes'     => $adultes,
+                'enfants'     => $enfants
             ],
-            'jour' => $jourSimule
+            'jour'     => $jour
         ]);
     }
 }
