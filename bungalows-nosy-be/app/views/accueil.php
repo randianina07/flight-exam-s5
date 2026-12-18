@@ -101,6 +101,22 @@ $s = $saisie;
         <td>Net après remise</td>
         <td class="n"><?= $ar($resultat['remise']['net']) ?></td>
       </tr>
+      <tr>
+        <td>Séjours terminés du client</td>
+        <td class="n"><?= $e($resultat['nombreSejoursTermines'] ?? 0) ?></td>
+      </tr>
+      <tr>
+        <td>Taxe de séjour</td>
+        <td class="n"><?= $ar($resultat['taxe']) ?></td>
+      </tr>
+      <tr>
+        <td><strong>Total à payer</strong></td>
+        <td class="n"><strong><?= $ar($resultat['total']) ?></strong></td>
+      </tr>
+      <tr>
+        <td><strong>Acompte à verser</strong></td>
+        <td class="n"><strong><?= $ar($resultat['acompte']) ?></strong></td>
+      </tr>
     </table>
 <?php endif; ?>
 
