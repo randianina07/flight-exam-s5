@@ -56,24 +56,6 @@ $s = $saisie;
     <label>Enfants (moins de 12 ans) <input type="number" name="enfants" min="0" value="<?= $e($s['enfants'] ?? 0) ?>"></label>
     <label>&nbsp;<button type="submit">Calculer le devis</button></label>
   </form>
-
-  <?php if (!empty($resultat['erreurs'])): ?>
-
-    <h3>Refus de la demande</h3>
-
-    <?php foreach ($resultat['erreurs'] as $erreur): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($erreur) ?>
-        </p>
-    <?php endforeach; ?>
-
-  <?php elseif (!empty($resultat['detail'])): ?>
-
-      <h3 style="color: green;">
-          <?= htmlspecialchars($resultat['detail']) ?>
-      </h3>
-
-  <?php endif; ?>
 </section>
 
 <?php if ($resultat): ?>
@@ -84,6 +66,9 @@ $s = $saisie;
       <?php foreach ($resultat['erreurs'] as $texte): ?><li><?= $e($texte) ?></li><?php endforeach; ?>
     </ul>
   <?php endif; ?>
+  <?php if (!empty($resultat['message'])): ?>
+    <p class="ok"><?= $e($resultat['message']) ?></p>
+  <?php endif; ?>
   <?php if (!empty($resultat['lignes'])): ?>
     <table>
       <?php foreach ($resultat['lignes'] as [$libelle, $valeur]): ?>
@@ -91,6 +76,50 @@ $s = $saisie;
       <?php endforeach; ?>
     </table>
   <?php endif; ?>
+
+  <?php if (!empty($resultat['remise'])): ?>
+    <h3><?= $e($resultat['remise']['type']) ?></h3>
+
+    <table>
+      <tr>
+        <td>Nombre de nuits</td>
+        <td class="n"><?= $e($resultat['nombreNuits']) ?></td>
+      </tr>
+      <tr>
+        <td>Sous-total</td>
+        <td class="n"><?= $ar($resultat['sousTotal']) ?></td>
+      </tr>
+      <tr>
+        <td>Pourcentage de remise</td>
+        <td class="n"><?= $e($resultat['remise']['pourcentage']) ?> %</td>
+      </tr>
+      <tr>
+        <td>Montant de la remise</td>
+        <td class="n"><?= $ar($resultat['remise']['montant']) ?></td>
+      </tr>
+      <tr>
+        <td>Net après remise</td>
+        <td class="n"><?= $ar($resultat['remise']['net']) ?></td>
+      </tr>
+      <tr>
+        <td>Séjours terminés du client</td>
+        <td class="n"><?= $e($resultat['nombreSejoursTermines'] ?? 0) ?></td>
+      </tr>
+      <tr>
+        <td>Taxe de séjour</td>
+        <td class="n"><?= $ar($resultat['taxe']) ?></td>
+      </tr>
+      <tr>
+        <td><strong>Total à payer</strong></td>
+        <td class="n"><strong><?= $ar($resultat['total']) ?></strong></td>
+      </tr>
+      <tr>
+        <td><strong>Acompte à verser</strong></td>
+        <td class="n"><strong><?= $ar($resultat['acompte']) ?></strong></td>
+      </tr>
+    </table>
+<?php endif; ?>
+
   <?php if (!empty($resultat['detail'])): ?>
     <details><summary>Détail nuit par nuit</summary>
       <table>

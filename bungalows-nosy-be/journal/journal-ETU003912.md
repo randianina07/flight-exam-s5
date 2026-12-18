@@ -11,8 +11,13 @@
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 1 | 18/12 12h35 | 1 | Vérification de la disponibilité (R2) | ajout de disponibilité R2 | Réservation chevauchante : refus ; dates consécutives : acceptation | Vérification des réservations confirmées et des fermetures |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 2 | 18/12 15h20 | 2 | Implémentation fonction remiseLongueDuree | ajout fonction remiseLongueDuree | 0% < 7nuits, 10% >= 7 nuits, 15% >= 14 nuits | Ajout des details dans accueil |
+| 3 | 18/12 15h40 | 2 | Gestion de la remise par fidélité | ajout de remise de fidélité |  |  |
+| 4 | 18/12 15h46 | 2 | Gestion du choix de remise | ajout choix de remise |  |  |
+| 5 | 18/12 15h48 | 2 | Calcul de taxes | ajout calcul taxe |  |  |
+| 6 | 18/12 15h50 | 2 | Calcul de acompte | ajout calcul acompte |  |  |
+| 7 | 18/12 16h17 | 2 | Appel dans controllers | finaliser niveau 2 |  |  |
+| 8 | 18/12 16h18 | 2 | Appel dans controllers | finaliser accueil |  |  |
 
 ## Relectures croisées
 
