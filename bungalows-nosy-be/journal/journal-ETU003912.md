@@ -13,6 +13,7 @@
 | 1 | 18/12 12h35 | 1 | Vérification de la disponibilité (R2) | ajout de disponibilité R2 | Réservation chevauchante : refus ; dates consécutives : acceptation | Vérification des réservations confirmées et des fermetures |
 | 2 | 18/12 15h20 | 2 | Implémentation fonction remiseLongueDuree | ajout fonction remiseLongueDuree | 0% < 7nuits, 10% >= 7 nuits, 15% >= 14 nuits | Ajout des details dans accueil |
 | 3 | 18/12 15h40 | 2 | Gestion de la remise par fidélité | ajout de remise de fidélité |  |  |
+| 4 | 18/12 15h46 | 2 | Gestion du choix de remise | ajout choix de remise |  |  |
 
 ## Relectures croisées
 

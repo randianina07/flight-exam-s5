@@ -26,7 +26,7 @@ class Remise
         ];
     }
 
-    
+
     public function compterSejoursTermines(
         PDO $db,
         string $email,
@@ -87,5 +87,41 @@ class Remise
             : 'Remise de fidélité';
 
         return $this->creerRemise($type, $pourcentage, $sousTotal);
+    }
+
+    public function choisirRemise(
+        array $longueDuree,
+        array $fidelite
+    ): array {
+        if ($longueDuree['pourcentage'] === 0
+            && $fidelite['pourcentage'] === 0) {
+            return $this->creerRemise('Aucune remise', 0, $longueDuree['sousTotal']);
+        }
+
+        if ($longueDuree['pourcentage'] >= $fidelite['pourcentage']) {
+            return $longueDuree;
+        }
+
+        return $fidelite;
+    }
+
+    private function creerRemise(
+        string $type,
+        int $pourcentage,
+        int $sousTotal
+    ): array {
+        $montant = (int) round(
+            $sousTotal * $pourcentage / 100,
+            0,
+            PHP_ROUND_HALF_UP
+        );
+
+        return [
+            'type' => $type,
+            'pourcentage' => $pourcentage,
+            'montant' => $montant,
+            'sousTotal' => $sousTotal,
+            'net' => $sousTotal - $montant
+        ];
     }
 }
